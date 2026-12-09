@@ -78,6 +78,8 @@ export function createRoot (shadowRoot, props) {
     activeSearchItemId: undefined
   })
 
+  let hasSelectedNativeGroup = false
+
   //
   // Update the current group based on the currentGroupIndex
   //
@@ -265,6 +267,9 @@ export function createRoot (shadowRoot, props) {
   createEffect(() => {
     if (state.customEmoji && state.customEmoji.length) {
       if (state.groups !== groupsWithCustom) { // don't update unnecessarily
+        if (hasSelectedNativeGroup) {
+          state.currentGroupIndex++
+        }
         state.groups = groupsWithCustom
       }
     } else if (state.groups !== defaultGroups) {
@@ -594,6 +599,7 @@ export function createRoot (shadowRoot, props) {
     state.rawSearchText = ''
     state.searchText = ''
     state.activeSearchItem = -1
+    hasSelectedNativeGroup = groupId !== -1
     state.currentGroupIndex = state.groups.findIndex(_ => _.id === groupId)
   }
 

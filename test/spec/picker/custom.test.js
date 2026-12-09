@@ -99,6 +99,38 @@ describe('Custom emojis tests', () => {
     await tick(40)
   })
 
+  test.each([
+    ['Flags', /🏁/],
+    ['Smileys and emoticons', /😀/]
+  ])('Adding and removing custom emoji preserves the selected %s category', async (category, emoji) => {
+    const picker = new Picker({
+      locale: 'en',
+      dataSource: ALL_EMOJI
+    })
+    document.body.appendChild(picker)
+
+    const container = picker.shadowRoot.querySelector('.picker')
+
+    try {
+      getByRole(container, 'tab', { name: category }).click()
+      await waitFor(() => expect(getByRole(container, 'menuitem', { name: emoji })).toBeVisible())
+
+      picker.customEmoji = [{ name: 'monkey', shortcodes: ['monkey'], url: 'monkey.png' }]
+
+      await waitFor(() => expect(getAllByRole(container, 'tab')).toHaveLength(groups.length + 1))
+      expect(getByRole(container, 'tab', { name: category })).toHaveAttribute('aria-selected', 'true')
+      await waitFor(() => expect(getByRole(container, 'menuitem', { name: emoji })).toBeVisible())
+
+      picker.customEmoji = []
+
+      await waitFor(() => expect(getAllByRole(container, 'tab')).toHaveLength(groups.length))
+      expect(getByRole(container, 'tab', { name: category })).toHaveAttribute('aria-selected', 'true')
+      await waitFor(() => expect(getByRole(container, 'menuitem', { name: emoji })).toBeVisible())
+    } finally {
+      picker.remove()
+    }
+  })
+
   test('Setting custom emoji, unsetting custom emoji', async () => {
     const picker = new Picker({
       locale: 'en',
