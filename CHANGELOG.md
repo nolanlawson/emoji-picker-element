@@ -1,3 +1,9 @@
+## [1.30.2](https://github.com/nolanlawson/emoji-picker-element/compare/v1.30.1...v1.30.2) (2026-12-13)
+
+
+### Performance Improvements
+
+* reduce bundle size slightly ([#553](https://github.com/nolanlawson/emoji-picker-element/issues/553)) ([674a7b8](https://github.com/nolanlawson/emoji-picker-element/commit/674a7b8ea4da95c23e4253bde06acdf25101259f))
 ## [1.30.1](https://github.com/nolanlawson/emoji-picker-element/compare/v1.30.0...v1.30.1) (2026-12-13)
 
 
