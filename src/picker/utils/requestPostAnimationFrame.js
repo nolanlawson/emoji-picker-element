@@ -3,7 +3,6 @@
 
 import { requestAnimationFrame } from './requestAnimationFrame'
 
-/* #__PURE__ */
 export const requestPostAnimationFrame = callback => {
   requestAnimationFrame(() => {
     setTimeout(callback)
