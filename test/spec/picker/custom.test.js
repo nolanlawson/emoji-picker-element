@@ -131,4 +131,42 @@ describe('Custom emojis tests', () => {
     document.body.removeChild(picker)
     await tick(40)
   })
+
+  test('Setting custom emoji, unsetting custom emoji, category stays selected (issues #392 and #498)', async () => {
+    const picker = new Picker({
+      locale: 'en',
+      dataSource: ALL_EMOJI
+    })
+    document.body.appendChild(picker)
+
+    const container = picker.shadowRoot.querySelector('.picker')
+
+    await waitFor(() => expect(getAllByRole(container, 'tab')).toHaveLength(groups.length))
+
+    getByRole(container, 'tab', { name: 'Flags' }).click()
+
+    await waitFor(() => expect(getByRole(container, 'tab', { name: 'Flag', selected: true })).toBeVisible())
+
+    picker.customEmoji = [
+      {
+        name: 'themonkey',
+        shortcodes: ['themonkey'],
+        url: 'themonkey.png'
+      }
+    ]
+
+    await waitFor(() => expect(getAllByRole(container, 'tab')).toHaveLength(groups.length + 1))
+
+    await waitFor(() => expect(getByRole(container, 'tab', { name: 'Flag', selected: true })).toBeVisible())
+
+    picker.customEmoji = undefined
+
+    await waitFor(() => expect(getAllByRole(container, 'tab')).toHaveLength(groups.length))
+
+    await waitFor(() => expect(getByRole(container, 'tab', { name: 'Flag', selected: true })).toBeVisible())
+
+    await tick(40)
+    document.body.removeChild(picker)
+    await tick(40)
+  })
 })

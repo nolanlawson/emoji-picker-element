@@ -76,21 +76,33 @@ export function createRoot (shadowRoot, props) {
     currentGroupIndex: 0,
     groups: defaultGroups,
     databaseLoaded: false,
-    activeSearchItemId: undefined
+    activeSearchItemId: undefined,
+    customEmojiAreDirty: false
+  })
+
+  createEffect(() => {
+    // if we're transitioning to a state where we newly have custom emoji, then we need to mark
+    // them dirty so that the effect below can reset the current group correctly
+    // this is only needed for transitioning from no custom -> custom because that's the only odd
+    // case where we want to change the :) category to the sparkle category to keep the first selected
+    if (state.customEmoji) {
+      state.customEmojiAreDirty = true
+    }
   })
 
   //
   // Update the current group index based on the current group
   //
   createEffect(() => {
-    const { currentGroupIndex, groups, currentGroup } = state
+    const { currentGroupIndex, groups, currentGroup, customEmojiAreDirty } = state
 
     let newGroupIndex = groups.indexOf(currentGroup)
-    // this can happen if the custom group is selected and then customEmoji is set to undefined/empty,
-    // so we reset back to the default first group. the other exception is if the first category is selected;
-    // in that case we just assume you want to stay on the first category whatever the groups are
-    if (newGroupIndex === -1) {
+    // if the custom emoji have changed, then the groups changed, and the currently-selected
+    // group should change with it. the exception here is an out-of-bound group or
+    // the odd case of wanting to keep the first category selected, see note for the effect above
+    if (newGroupIndex === -1 || (customEmojiAreDirty && currentGroupIndex === 0)) {
       newGroupIndex = 0
+      state.customEmojiAreDirty = false
     }
     if (currentGroupIndex !== newGroupIndex) {
       state.currentGroupIndex = newGroupIndex
