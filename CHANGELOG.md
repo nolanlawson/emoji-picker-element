@@ -1,3 +1,9 @@
+## [1.30.1](https://github.com/nolanlawson/emoji-picker-element/compare/v1.30.0...v1.30.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* keep the right category selected when custom emoji change ([#551](https://github.com/nolanlawson/emoji-picker-element/issues/551)) ([d8f2089](https://github.com/nolanlawson/emoji-picker-element/commit/d8f2089c5e1b3220f6b27890abbdcbafa0024a88))
 # [1.30.0](https://github.com/nolanlawson/emoji-picker-element/compare/v1.29.1...v1.30.0) (2026-11-26)
 
 
