@@ -131,4 +131,82 @@ describe('Custom emojis tests', () => {
     document.body.removeChild(picker)
     await tick(40)
   })
+
+  test('Setting/unsetting custom emoji, correct category stays selected (issues #392 and #498)', async () => {
+    const picker = new Picker({
+      locale: 'en',
+      dataSource: ALL_EMOJI
+    })
+    document.body.appendChild(picker)
+
+    const container = picker.shadowRoot.querySelector('.picker')
+
+    await waitFor(() => expect(getAllByRole(container, 'tab')).toHaveLength(groups.length))
+    await tick(10)
+
+    getByRole(container, 'tab', { name: 'Flags' }).click()
+
+    await waitFor(() => expect(getByRole(container, 'tab', { name: 'Flags' }).getAttribute('aria-selected')).toEqual('true'))
+
+    picker.customEmoji = [
+      {
+        name: 'themonkey',
+        shortcodes: ['themonkey'],
+        url: 'themonkey.png'
+      }
+    ]
+
+    await waitFor(() => expect(getAllByRole(container, 'tab')).toHaveLength(groups.length + 1))
+
+    await waitFor(() => expect(getByRole(container, 'tab', { name: 'Flags' }).getAttribute('aria-selected')).toEqual('true'))
+
+    picker.customEmoji = undefined
+
+    await waitFor(() => expect(getAllByRole(container, 'tab')).toHaveLength(groups.length))
+
+    await waitFor(() => expect(getByRole(container, 'tab', { name: 'Flags' }).getAttribute('aria-selected')).toEqual('true'))
+
+    await tick(40)
+    document.body.removeChild(picker)
+    await tick(40)
+  })
+
+  test('Setting/unsetting custom emoji, default category does not change (exception to above)', async () => {
+    const picker = new Picker({
+      locale: 'en',
+      dataSource: ALL_EMOJI
+    })
+    document.body.appendChild(picker)
+
+    const container = picker.shadowRoot.querySelector('.picker')
+
+    await waitFor(() => expect(getAllByRole(container, 'tab')).toHaveLength(groups.length))
+
+    // default category is selected
+    await waitFor(() => expect(getByRole(container, 'tab', { name: 'Smileys and emoticons' }).getAttribute('aria-selected')).toEqual('true'))
+
+    picker.customEmoji = [
+      {
+        name: 'themonkey',
+        shortcodes: ['themonkey'],
+        url: 'themonkey.png'
+      }
+    ]
+
+    await waitFor(() => expect(getAllByRole(container, 'tab')).toHaveLength(groups.length + 1))
+
+    // now a different default category is selected
+    await waitFor(() => expect(getByRole(container, 'tab', { name: 'Custom' }).getAttribute('aria-selected')).toEqual('true'))
+
+    picker.customEmoji = undefined
+
+    await waitFor(() => expect(getAllByRole(container, 'tab')).toHaveLength(groups.length))
+
+    // now we're back to the original default category
+    await waitFor(() => expect(getByRole(container, 'tab', { name: 'Smileys and emoticons' }).getAttribute('aria-selected')).toEqual('true'))
+
+    await tick(40)
+    document.body.removeChild(picker)
+    await tick(40)
+  })
 })

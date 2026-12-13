@@ -75,7 +75,8 @@ export function createRoot (shadowRoot, props) {
     currentGroupIndex: 0,
     groups: defaultGroups,
     databaseLoaded: false,
-    activeSearchItemId: undefined
+    activeSearchItemId: undefined,
+    customEmojiAreDirty: false
   })
 
   //
@@ -262,19 +263,44 @@ export function createRoot (shadowRoot, props) {
     }
   })
 
+  // mark the custom emoji as dirty only when transitioning from no-custom-emoji to has-custom-emoji
+  // you probably want to read the comments on the effect below to understand this
   createEffect(() => {
+    if (state.customEmoji && state.customEmoji.length) {
+      state.customEmojiAreDirty = true
+    }
+  })
+
+  createEffect(() => {
+    // there's a bunch of logic here to fix issues  #392 and #498
+    // basically this is a weird case where you're changing custom emoji on-the-fly, and you want the selected
+    // category not to "change" when you do so. so e.g. you selected the cat, keep the cat when custom emoji change.
+    // if it were just a matter of keeping the category the same it would be easy, but there's a weird edge case:
+    // if the default (leftmost) category is selected and you transition to has-custom-emoji then you really want
+    // the "custom" category to be selected rather than "smileys and people," even though "smileys and people"
+    // is what was previously selected. so the dirty flag and checking if the current index is 0 allows us to
+    // handle that edge case.
+    // another part of the whole difficulty here is that the reactivity system doesn't really "know" what triggered
+    // the effect, e.g. whether it was triggered by custom emoji changing or the selected category changing, hence
+    // the somewhat-hacky dirty flag.
     if (state.customEmoji && state.customEmoji.length) {
       if (state.groups !== groupsWithCustom) { // don't update unnecessarily
         state.groups = groupsWithCustom
+        // above-mentioned edge case - increment only if custom emoji are dirty and the group index is not 0
+        // note this is guaranteed not to overflow since transitioning _to_ has-custom-emoji means the length of the
+        // groups is longer than previously
+        if (!state.customEmojiAreDirty || state.currentGroupIndex) {
+          state.currentGroupIndex++
+        }
       }
     } else if (state.groups !== defaultGroups) {
-      if (state.currentGroupIndex) {
-        // If the current group is anything other than "custom" (which is first), decrement.
-        // This fixes the odd case where you set customEmoji, then pick a category, then unset customEmoji
+      if (state.currentGroupIndex) { // don't decrement beyond 0
         state.currentGroupIndex--
       }
       state.groups = defaultGroups
     }
+    // reset the dirty flag since this effect is the only one that uses it
+    state.customEmojiAreDirty = false
   })
 
   //
