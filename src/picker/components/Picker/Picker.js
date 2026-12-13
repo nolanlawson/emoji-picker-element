@@ -263,28 +263,39 @@ export function createRoot (shadowRoot, props) {
     }
   })
 
+  // mark the custom emoji as dirty only when transitioning from no-custom-emoji to has-custom-emoji
+  // because this is the case we want to handle where we change the selected category from :) to sparkles
+  // so that the first is selected
   createEffect(() => {
-    if (state.customEmoji) {
+    if (state.customEmoji && state.customEmoji.length) {
       state.customEmojiAreDirty = true
     }
   })
 
   createEffect(() => {
+    // there's a bunch of logic here to fix issues  #392 and #498
+    // basically this is a weird case where you're changing custom emoji on the fly and you want the selected
+    // category not to "change" when you do so. so e.g. you selected the cat, keep the cat when custom emoji change
+    // handling this requires knowing whether the custom emoji are dirty or not since we have to understand
+    // whether this effect is triggered by custom emoji changing and not something else (e.g. the group selection)
+    // two rules basically:
+    // - if you've selected a category, keep the same category selected (modulo selecting sparkles and then -> no custom)
+    // - unless the default leftmost one is selected, then just keep that selected no matter what
     if (state.customEmoji && state.customEmoji.length) {
       if (state.groups !== groupsWithCustom) { // don't update unnecessarily
         state.groups = groupsWithCustom
+        // unless the custom emoji are dirty and the current group is 0, increment the group
         if (!(state.customEmojiAreDirty && state.currentGroupIndex === 0)) {
           state.currentGroupIndex++
         }
       }
     } else if (state.groups !== defaultGroups) {
-      if (state.currentGroupIndex) {
-        // If the current group is anything other than "custom" (which is first), decrement.
-        // This fixes the odd case where you set customEmoji, then pick a category, then unset customEmoji
+      if (state.currentGroupIndex) { // don't decrement beyond 0
         state.currentGroupIndex--
       }
       state.groups = defaultGroups
     }
+    // reset the dirty flag since this effect is the only one that uses it
     state.customEmojiAreDirty = false
   })
 
