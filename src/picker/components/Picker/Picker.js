@@ -73,7 +73,7 @@ export function createRoot (shadowRoot, props) {
     numColumns: DEFAULT_NUM_COLUMNS,
     isRtl: false,
     currentGroupIndex: 0,
-    groups: defaultGroups,
+    groups: state.customEmoji?.length ? groupsWithCustom : defaultGroups,
     databaseLoaded: false,
     activeSearchItemId: undefined
   })
@@ -265,6 +265,8 @@ export function createRoot (shadowRoot, props) {
   createEffect(() => {
     if (state.customEmoji && state.customEmoji.length) {
       if (state.groups !== groupsWithCustom) { // don't update unnecessarily
+        // The new Custom tab is inserted before the selected built-in tab.
+        state.currentGroupIndex++
         state.groups = groupsWithCustom
       }
     } else if (state.groups !== defaultGroups) {
