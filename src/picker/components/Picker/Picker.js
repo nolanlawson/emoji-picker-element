@@ -512,16 +512,16 @@ export function createRoot (shadowRoot, props) {
     return summarizeEmojis(await filterEmojisByVersion(await state.database.getEmojiBySearchQuery(query)))
   }
 
-  createEffect(() => {
-    // consider initialLoad to be complete when the first tabpanel and favorites are rendered
-    /* istanbul ignore next */
-    if (import.meta.env.MODE !== 'production' || import.meta.env.PERF) {
+  /* istanbul ignore next */
+  if (import.meta.env.MODE !== 'production' || import.meta.env.PERF) {
+    createEffect(() => {
+      // consider initialLoad to be complete when the first tabpanel and favorites are rendered
       if (state.currentEmojis.length && state.currentFavorites.length && state.initialLoad) {
         state.initialLoad = false
         requestPostAnimationFrame(() => performance.measure('initialLoad', 'initialLoad'))
       }
-    }
-  })
+    })
+  }
 
   //
   // Derive currentEmojisWithCategories from currentEmojis. This is always done even if there
