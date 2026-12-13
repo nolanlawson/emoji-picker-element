@@ -75,7 +75,8 @@ export function createRoot (shadowRoot, props) {
     currentGroupIndex: 0,
     groups: defaultGroups,
     databaseLoaded: false,
-    activeSearchItemId: undefined
+    activeSearchItemId: undefined,
+    customEmojiAreDirty: false
   })
 
   //
@@ -263,9 +264,18 @@ export function createRoot (shadowRoot, props) {
   })
 
   createEffect(() => {
+    if (state.customEmoji) {
+      state.customEmojiAreDirty = true
+    }
+  })
+
+  createEffect(() => {
     if (state.customEmoji && state.customEmoji.length) {
       if (state.groups !== groupsWithCustom) { // don't update unnecessarily
         state.groups = groupsWithCustom
+        if (!(state.customEmojiAreDirty && state.currentGroupIndex === 0)) {
+          state.currentGroupIndex++
+        }
       }
     } else if (state.groups !== defaultGroups) {
       if (state.currentGroupIndex) {
@@ -275,6 +285,7 @@ export function createRoot (shadowRoot, props) {
       }
       state.groups = defaultGroups
     }
+    state.customEmojiAreDirty = false
   })
 
   //
