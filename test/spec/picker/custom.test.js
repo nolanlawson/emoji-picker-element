@@ -59,18 +59,19 @@ describe('Custom emojis tests', () => {
     await tick(40)
   })
 
-  test('Setting custom emoji, selecting flags, unsetting custom emoji', async () => {
+  test('Toggling custom emoji preserves the selected Flags tab', async () => {
     const picker = new Picker({
       locale: 'en',
       dataSource: ALL_EMOJI
     })
-    picker.customEmoji = [
+    const customEmoji = [
       {
         name: 'themonkey',
         shortcodes: ['themonkey'],
         url: 'themonkey.png'
       }
     ]
+    picker.customEmoji = customEmoji
     document.body.appendChild(picker)
 
     const container = picker.shadowRoot.querySelector('.picker')
@@ -93,6 +94,12 @@ describe('Custom emojis tests', () => {
     await waitFor(() => expect(getByRole(container, 'menuitem', { name: /🏁/ })).toBeVisible())
 
     expect(getByRole(container, 'tab', { name: 'Flags' }).getAttribute('aria-selected')).toEqual('true')
+
+    picker.customEmoji = customEmoji
+
+    await waitFor(() => expect(getAllByRole(container, 'tab')).toHaveLength(groups.length + 1))
+    expect(getByRole(container, 'tab', { name: 'Flags' })).toHaveAttribute('aria-selected', 'true')
+    await waitFor(() => expect(getByRole(container, 'menuitem', { name: /🏁/ })).toBeVisible())
 
     await tick(40)
     document.body.removeChild(picker)
