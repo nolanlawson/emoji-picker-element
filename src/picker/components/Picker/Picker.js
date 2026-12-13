@@ -73,7 +73,7 @@ export function createRoot (shadowRoot, props) {
     numColumns: DEFAULT_NUM_COLUMNS,
     isRtl: false,
     currentGroupIndex: 0,
-    groups: state.customEmoji?.length ? groupsWithCustom : defaultGroups,
+    groups: defaultGroups,
     databaseLoaded: false,
     activeSearchItemId: undefined
   })
@@ -262,11 +262,14 @@ export function createRoot (shadowRoot, props) {
     }
   })
 
+  let hasSelectedGroup = false
   createEffect(() => {
     if (state.customEmoji && state.customEmoji.length) {
       if (state.groups !== groupsWithCustom) { // don't update unnecessarily
-        // The new Custom tab is inserted before the selected built-in tab.
-        state.currentGroupIndex++
+        if (hasSelectedGroup) {
+          // The new Custom tab is inserted before the selected built-in tab.
+          state.currentGroupIndex++
+        }
         state.groups = groupsWithCustom
       }
     } else if (state.groups !== defaultGroups) {
@@ -274,6 +277,8 @@ export function createRoot (shadowRoot, props) {
         // If the current group is anything other than "custom" (which is first), decrement.
         // This fixes the odd case where you set customEmoji, then pick a category, then unset customEmoji
         state.currentGroupIndex--
+      } else {
+        hasSelectedGroup = false
       }
       state.groups = defaultGroups
     }
@@ -597,6 +602,7 @@ export function createRoot (shadowRoot, props) {
     state.searchText = ''
     state.activeSearchItem = -1
     state.currentGroupIndex = state.groups.findIndex(_ => _.id === groupId)
+    hasSelectedGroup = true
   }
 
   function onNavKeydown (event) {
