@@ -286,8 +286,10 @@ export function createRoot (shadowRoot, props) {
     if (state.customEmoji && state.customEmoji.length) {
       if (state.groups !== groupsWithCustom) { // don't update unnecessarily
         state.groups = groupsWithCustom
-        // above-mentioned edge case
-        if (!(state.customEmojiAreDirty && state.currentGroupIndex === 0)) {
+        // above-mentioned edge case - increment only if custom emoji are dirty and the group index is not 0
+        // note this is guaranteed not to overflow since transitioning _to_ has-custom-emoji means the length of the
+        // groups is longer than previously
+        if (!state.customEmojiAreDirty || state.currentGroupIndex) {
           state.currentGroupIndex++
         }
       }
