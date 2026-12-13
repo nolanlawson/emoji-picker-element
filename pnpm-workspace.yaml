@@ -2,5 +2,6 @@ allowBuilds:
   esbuild: true
   puppeteer: true
   chromedriver: true
+  '@parcel/watcher': false # used by sass and we don't need it
 minimumReleaseAgeExclude:
   - emoji-picker-element-data@1.9.0
