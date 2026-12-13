@@ -72,6 +72,7 @@ export function createRoot (shadowRoot, props) {
     defaultFavoriteEmojis: undefined,
     numColumns: DEFAULT_NUM_COLUMNS,
     isRtl: false,
+    currentGroup: defaultGroups[0],
     currentGroupIndex: 0,
     groups: defaultGroups,
     databaseLoaded: false,
@@ -79,11 +80,20 @@ export function createRoot (shadowRoot, props) {
   })
 
   //
-  // Update the current group based on the currentGroupIndex
+  // Update the current group index based on the current group
   //
   createEffect(() => {
-    if (state.currentGroup !== state.groups[state.currentGroupIndex]) {
-      state.currentGroup = state.groups[state.currentGroupIndex]
+    const { currentGroupIndex, groups, currentGroup } = state
+
+    let newGroupIndex = groups.indexOf(currentGroup)
+    // this can happen if the custom group is selected and then customEmoji is set to undefined/empty,
+    // so we reset back to the default first group. the other exception is if the first category is selected;
+    // in that case we just assume you want to stay on the first category whatever the groups are
+    if (newGroupIndex === -1) {
+      newGroupIndex = 0
+    }
+    if (currentGroupIndex !== newGroupIndex) {
+      state.currentGroupIndex = newGroupIndex
     }
   })
 
@@ -263,17 +273,14 @@ export function createRoot (shadowRoot, props) {
   })
 
   createEffect(() => {
+    let newGroups
     if (state.customEmoji && state.customEmoji.length) {
-      if (state.groups !== groupsWithCustom) { // don't update unnecessarily
-        state.groups = groupsWithCustom
-      }
-    } else if (state.groups !== defaultGroups) {
-      if (state.currentGroupIndex) {
-        // If the current group is anything other than "custom" (which is first), decrement.
-        // This fixes the odd case where you set customEmoji, then pick a category, then unset customEmoji
-        state.currentGroupIndex--
-      }
-      state.groups = defaultGroups
+      newGroups = groupsWithCustom
+    } else {
+      newGroups = defaultGroups
+    }
+    if (state.groups !== newGroups) {
+      state.groups = newGroups
     }
   })
 
@@ -594,7 +601,7 @@ export function createRoot (shadowRoot, props) {
     state.rawSearchText = ''
     state.searchText = ''
     state.activeSearchItem = -1
-    state.currentGroupIndex = state.groups.findIndex(_ => _.id === groupId)
+    state.currentGroup = state.groups.find(_ => _.id === groupId)
   }
 
   function onNavKeydown (event) {
