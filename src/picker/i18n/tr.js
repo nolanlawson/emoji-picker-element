@@ -5,22 +5,22 @@ export default {
   loadingMessage: 'Yükleniyor…',
   networkErrorMessage: 'Emoji yüklenemedi.',
   regionLabel: 'Emoji seçici',
-  searchDescription: 'Arama sonuçları mevcut olduğunda seçmek için yukarı veya aşağı basın ve seçmek için girin.',
+  searchDescription: 'Arama sonuçları mevcut olduğunda, gezinmek için yukarı veya aşağı tuşuna, seçmek için Enter tuşuna basın.',
   searchLabel: 'Arama',
   searchResultsLabel: 'Arama sonuçları',
-  skinToneDescription: 'Genişletildiğinde seçmek için yukarı veya aşağı basın ve seçmek için girin.',
+  skinToneDescription: 'Genişletildiğinde, gezinmek için yukarı veya aşağı tuşuna, seçmek için Enter tuşuna basın.',
   skinToneLabel: 'Cilt tonu seçin (şu anda {skinTone})',
   skinTonesLabel: 'Cilt tonları',
   skinTones: [
     'Varsayılan',
-    'Işık',
-    'Orta ışık',
+    'Açık',
+    'Orta açık',
     'Orta',
     'Orta koyu',
-    'Karanlık'
+    'Koyu'
   ],
   categories: {
-    custom: 'Gelenek',
+    custom: 'Özel',
     'smileys-emotion': 'Suratlar ve ifadeler',
     'people-body': 'İnsanlar ve vücut',
     'animals-nature': 'Hayvanlar ve doğa',
