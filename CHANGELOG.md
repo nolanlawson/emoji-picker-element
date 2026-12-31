@@ -1,3 +1,9 @@
+## [1.30.3](https://github.com/nolanlawson/emoji-picker-element/compare/v1.30.2...v1.30.3) (2026-12-31)
+
+
+### Bug Fixes
+
+* **i18n:** correct Turkish skin tone, category and keyboard strings ([#554](https://github.com/nolanlawson/emoji-picker-element/issues/554)) ([da8b759](https://github.com/nolanlawson/emoji-picker-element/commit/da8b759f384757888c5c8610db95040af4d1f7c8))
 ## [1.30.2](https://github.com/nolanlawson/emoji-picker-element/compare/v1.30.1...v1.30.2) (2026-12-13)
 
 
